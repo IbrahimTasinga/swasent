@@ -12,7 +12,11 @@ Au nakili `.streamlit/secrets.toml.example` kuwa `.streamlit/secrets.toml` ujaze
 ## Kuweka mtandaoni (Streamlit Community Cloud)
 Weka folda hii kwenye GitHub (bila secrets.toml), kisha kwenye Streamlit Cloud: New app > chagua `app.py` > Settings > Secrets > bandika yale mawili.
 
-## Tabs
+## Kurasa mbili
+- `/` (wazi kwa kila mtu): kujaribu sentensi + kitufe cha kwenda https://swasent.site.je
+- `/admin` (nenosiri `APP_PASSWORD`): tabs zote za hapa chini.
+
+## Tabs (ukurasa wa admin)
 - Try a sentence: tabiri sentensi moja.
 - Batch: pakia CSV, tabiri safu nyingi, pakua matokeo.
 - Teach the model: sentensi zenye uhakika mdogo, sahihisha lebo, tuma kwa model (`source = streamlit`), kisha Retrain.
