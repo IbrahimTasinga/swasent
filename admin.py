@@ -38,13 +38,37 @@ import hmac, datetime, time
 gate = secret("APP_PASSWORD")
 if not gate:
     st.error("Admin is switched off: set APP_PASSWORD in the app secrets."); st.page_link("public.py", label="Back to the public page"); st.stop()
+
+# Staff session: logs out by itself after a quiet period (default 15 minutes, change with ADMIN_IDLE_MINUTES in secrets)
+try: IDLE = float(secret("ADMIN_IDLE_MINUTES") or 15) * 60
+except ValueError: IDLE = 900.0
+MAX_SESSION = 8 * 3600
+
+def end_session(msg):
+    st.session_state.clear(); st.session_state["logout_msg"] = msg; st.rerun()
+
+_now = time.time()
+if st.session_state.get("unlocked"):
+    if _now - st.session_state.get("last", _now) > IDLE: end_session("You were logged out because of inactivity. / Umetolewa kwa sababu ya kutotumia app.")
+    if _now - st.session_state.get("login_at", _now) > MAX_SESSION: end_session("Session ended after 8 hours. Please log in again. / Kikao kimeisha baada ya saa 8, ingia tena.")
+    st.session_state["last"] = _now
 if not st.session_state.get("unlocked"):
     st.title("SwaSent · Admin")
+    if st.session_state.get("logout_msg"): st.info(st.session_state["logout_msg"])
     pw = st.text_input("Password / Nenosiri", type="password")
-    if pw and hmac.compare_digest(pw, gate): st.session_state["unlocked"] = True; st.rerun()
+    if pw and hmac.compare_digest(pw, gate): st.session_state["unlocked"] = True; st.session_state["last"] = time.time(); st.session_state["login_at"] = time.time(); st.session_state.pop("logout_msg", None); st.rerun()
     elif pw: time.sleep(1.5); st.error("Wrong password / Nenosiri si sahihi")
     st.page_link("public.py", label="Back to the public page")
     st.stop()
+
+@st.fragment(run_every=10)
+def _watchdog():
+    # runs by itself while the page sits open; it never counts as activity, so a forgotten tab gets logged out
+    if time.time() - st.session_state.get("last", time.time()) > IDLE:
+        end_session("You were logged out because of inactivity. / Umetolewa kwa sababu ya kutotumia app.")
+_watchdog()
+if st.sidebar.button("Log out / Toka", type="primary", width="stretch"): end_session("You have logged out. / Umetoka.")
+st.sidebar.caption(f"Auto log-out after {int(IDLE // 60) if IDLE >= 60 else int(IDLE)} {'min' if IDLE >= 60 else 'sec'} of no activity.")
 
 st.sidebar.header(T("Connection"))
 ep = st.sidebar.text_input(T("Model service address (https://...)"), value=st.session_state.get("ep", secret("SWASENT_ENDPOINT")), key="ep")
