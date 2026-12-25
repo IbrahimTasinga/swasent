@@ -67,7 +67,8 @@ def _watchdog():
     if time.time() - st.session_state.get("last", time.time()) > IDLE:
         end_session("You were logged out because of inactivity. / Umetolewa kwa sababu ya kutotumia app.")
 _watchdog()
-if st.sidebar.button("Log out / Toka", type="primary", width="stretch"): end_session("You have logged out. / Umetoka.")
+if st.sidebar.button("Log out / Toka", type="primary", width="stretch"):
+    st.session_state.clear(); st.session_state["just_out"] = True; st.switch_page("public.py")
 st.sidebar.caption(f"Auto log-out after {int(IDLE // 60) if IDLE >= 60 else int(IDLE)} {'min' if IDLE >= 60 else 'sec'} of no activity.")
 
 st.sidebar.header(T("Connection"))

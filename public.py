@@ -21,6 +21,7 @@ def secret(n):
     try: return st.secrets.get(n, "")
     except Exception: return ""
 
+if st.session_state.pop("just_out", False): st.toast("You have logged out. / Umetoka.", icon="✅")
 lang = st.radio("Language / Lugha", ["EN", "SW"], horizontal=True, key="plang", label_visibility="collapsed")
 L = TXT[lang]
 st.title(L["title"]); st.caption(L["sub"])
