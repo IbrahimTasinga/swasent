@@ -1,6 +1,7 @@
 import time
 import streamlit as st
 from swasent_client import SwaClient, SwaError
+from care import TEXT as CARE
 
 SITE = "https://swasent.site.je"
 TXT = {
@@ -43,11 +44,14 @@ if go:
     else:
         try:
             r = SwaClient(ep, key).predict(text); st.session_state["hist"] = hist + [now]
-            name = {"positive": L["pos"], "negative": L["neg"], "neutral": L["neu"]}[r["label"]]
-            (st.success if r["label"] == "positive" else st.error if r["label"] == "negative" else st.info)(f"**{name}**" + ("" if r["confidence"] is None else f"  ·  {L['conf']}: {float(r['confidence']):.0%}"))
-            if r.get("uncertain"): st.warning(L["unsure"])
-            for k, nm in (("positive", L["pos"]), ("neutral", L["neu"]), ("negative", L["neg"])):
-                v = float((r["probs"] or {}).get(k, 0)); st.progress(min(1.0, v), text=f"{nm}  {v:.0%}")
+            if r.get("care"):
+                st.info(CARE[lang])  # a sentiment model is not the right tool here, so no sentiment is shown
+            else:
+                name = {"positive": L["pos"], "negative": L["neg"], "neutral": L["neu"]}[r["label"]]
+                (st.success if r["label"] == "positive" else st.error if r["label"] == "negative" else st.info)(f"**{name}**" + ("" if r["confidence"] is None else f"  ·  {L['conf']}: {float(r['confidence']):.0%}"))
+                if r.get("uncertain"): st.warning(L["unsure"])
+                for k, nm in (("positive", L["pos"]), ("neutral", L["neu"]), ("negative", L["neg"])):
+                    v = float((r["probs"] or {}).get(k, 0)); st.progress(min(1.0, v), text=f"{nm}  {v:.0%}")
         except SwaError:
             st.info(L["off"])
 

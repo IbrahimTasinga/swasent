@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 from swasent_client import SwaClient, SwaError, LABELS
 import analysis as an
+from care import TEXT as CARE_TEXT
 
 
 SW = {
@@ -148,6 +149,7 @@ with t1:
             add_results([{"text": txt.strip(), "label": r["label"], "confidence": r["confidence"]}])
             c1, c2, c3 = st.columns(3); c1.metric(T("Label"), r["label"]); c2.metric(T("Confidence"), "-" if r["confidence"] is None else f"{float(r['confidence']):.0%}")
             c3.metric("Source", "confirmed by an admin" if r.get("source") == "gold" else "model " + str(r.get("model") or ""))
+            if r.get("care"): st.info(CARE_TEXT["EN"] + "\n\n" + CARE_TEXT["SW"])
             if r.get("uncertain"): st.warning(T("The model is not sure about this one (confidence below") + f" {float(r.get('threshold') or 0):.0%}). " + T("Check it by hand, or send it to the Review queue in the Teach tab."))
             if r.get("notice"): st.warning(r["notice"])
             if r["probs"]:

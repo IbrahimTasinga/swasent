@@ -7,6 +7,7 @@ Endpoints used (taken from how the website calls them):
   GET  /stats
 The API key goes in the X-API-Key header. Nothing here stores or prints the key.
 """
+from care import care_check
 import time
 import requests
 
@@ -73,7 +74,7 @@ class SwaClient:
         unsure = j.get("uncertain")
         if unsure is None:  # older service without the field: decide here
             unsure = j.get("source") != "gold" and j.get("confidence") is not None and float(j["confidence"]) < thr
-        return {"label": lab, "confidence": j.get("confidence"), "probs": j.get("probs") or {}, "source": j.get("source"), "model": j.get("model"), "notice": j.get("notice"), "uncertain": bool(unsure), "threshold": thr}
+        return {"label": lab, "confidence": j.get("confidence"), "probs": j.get("probs") or {}, "source": j.get("source"), "model": j.get("model"), "notice": j.get("notice"), "uncertain": bool(unsure), "threshold": thr, "care": bool(j.get("care")) or care_check(text)}
 
     def learn(self, examples):
         tot = {"added": 0, "changed": 0, "unchanged": 0, "rejected": 0, "pending": 0}
