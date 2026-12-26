@@ -69,7 +69,11 @@ class SwaClient:
         lab = j.get("label")
         if lab not in LABELS:
             raise SwaError("Unexpected answer from the model.")
-        return {"label": lab, "confidence": j.get("confidence"), "probs": j.get("probs") or {}, "source": j.get("source"), "model": j.get("model"), "notice": j.get("notice")}
+        thr = j.get("threshold") if j.get("threshold") is not None else 0.65
+        unsure = j.get("uncertain")
+        if unsure is None:  # older service without the field: decide here
+            unsure = j.get("source") != "gold" and j.get("confidence") is not None and float(j["confidence"]) < thr
+        return {"label": lab, "confidence": j.get("confidence"), "probs": j.get("probs") or {}, "source": j.get("source"), "model": j.get("model"), "notice": j.get("notice"), "uncertain": bool(unsure), "threshold": thr}
 
     def learn(self, examples):
         tot = {"added": 0, "changed": 0, "unchanged": 0, "rejected": 0, "pending": 0}

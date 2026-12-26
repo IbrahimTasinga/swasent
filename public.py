@@ -6,12 +6,12 @@ SITE = "https://swasent.site.je"
 TXT = {
     "EN": {"title": "Read the sentiment of any Swahili sentence", "sub": "Type a Swahili sentence and see how it feels.", "ph": "Example: Huduma ya mtandao imekuwa mbovu sana wiki hii",
            "go": "Analyse sentence", "ex": "Try an example", "site": "Open SwaSent Studio", "sitenote": "Explore Swahili sentiment datasets, give feedback and help improve the model.",
-           "neg": "Negative", "neu": "Neutral", "pos": "Positive", "conf": "Confidence", "wait": "Too many tries from this browser. Please wait a few minutes.",
+           "neg": "Negative", "neu": "Neutral", "pos": "Positive", "conf": "Confidence", "unsure": "The model is not sure about this one. Treat it as a rough guess.", "wait": "Too many tries from this browser. Please wait a few minutes.",
            "off": "The analysis service is not connected right now. Please try again later.", "empty": "Write a sentence first.",
            "priv": "Privacy: do not write names or phone numbers. Sentences typed here are not saved by this page. Predictions come from a statistical model and can be wrong.", "staff": "Staff"},
     "SW": {"title": "Soma hisia za sentensi yoyote ya Kiswahili", "sub": "Andika sentensi ya Kiswahili uone inahisi vipi.", "ph": "Mfano: Huduma ya mtandao imekuwa mbovu sana wiki hii",
            "go": "Changanua sentensi", "ex": "Jaribu mfano", "site": "Fungua SwaSent Studio", "sitenote": "Chunguza datasets za hisia za Kiswahili, toa maoni na usaidie kuboresha model.",
-           "neg": "Hasi", "neu": "Wastani", "pos": "Chanya", "conf": "Uhakika", "wait": "Majaribio mengi kutoka kivinjari hiki. Tafadhali subiri dakika chache.",
+           "neg": "Hasi", "neu": "Wastani", "pos": "Chanya", "conf": "Uhakika", "unsure": "Model haina uhakika na sentensi hii. Chukulia kama makadirio tu.", "wait": "Majaribio mengi kutoka kivinjari hiki. Tafadhali subiri dakika chache.",
            "off": "Huduma ya uchambuzi haijaunganishwa sasa. Tafadhali jaribu tena baadaye.", "empty": "Andika sentensi kwanza.",
            "priv": "Faragha: usiandike majina wala namba za simu. Sentensi unazoandika hapa hazihifadhiwi na ukurasa huu. Utabiri unatoka kwenye model ya takwimu na unaweza kukosea.", "staff": "Wafanyakazi"},
 }
@@ -45,6 +45,7 @@ if go:
             r = SwaClient(ep, key).predict(text); st.session_state["hist"] = hist + [now]
             name = {"positive": L["pos"], "negative": L["neg"], "neutral": L["neu"]}[r["label"]]
             (st.success if r["label"] == "positive" else st.error if r["label"] == "negative" else st.info)(f"**{name}**" + ("" if r["confidence"] is None else f"  ·  {L['conf']}: {float(r['confidence']):.0%}"))
+            if r.get("uncertain"): st.warning(L["unsure"])
             for k, nm in (("positive", L["pos"]), ("neutral", L["neu"]), ("negative", L["neg"])):
                 v = float((r["probs"] or {}).get(k, 0)); st.progress(min(1.0, v), text=f"{nm}  {v:.0%}")
         except SwaError:

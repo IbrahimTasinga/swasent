@@ -16,7 +16,7 @@ SW = {
     "Run predictions": "Endesha utabiri", "Download results": "Pakua matokeo", "Result": "Matokeo",
     "Only sentences the model is unsure about (below this confidence)": "Sentensi ambazo model haina uhakika nazo (chini ya uhakika huu)",
     "Send": "Tuma", "Send the ticked labels to the model": "Tuma lebo zilizotiki kwa model", "Retrain now": "Fundisha upya sasa",
-    "Add one example": "Ongeza mfano mmoja", "Sent": "Imetumwa", "Nothing to send.": "Hakuna cha kutuma.", "Refresh": "Onyesha upya",
+    "Add one example": "Ongeza mfano mmoja", "Sent": "Imetumwa", "Nothing to send.": "Hakuna cha kutuma.", "Refresh": "Onyesha upya", "The model is not sure about this one (confidence below": "Model haina uhakika na sentensi hii (uhakika chini ya", "Check it by hand, or send it to the Review queue in the Teach tab.": "Ipitie mwenyewe, au itume kwenye foleni ya Review kupitia kichupo cha Teach.",
     "Upload a SwaSent dataset export (CSV)": "Pakia dataset ya SwaSent (CSV)", "Label balance": "Mgawanyo wa lebo", "Sentence length": "Urefu wa sentensi",
     "Most common words": "Maneno yanayojirudia zaidi", "Agreement with the source label": "Makubaliano na lebo ya chanzo",
     "Compare the model with your labels": "Linganisha model na lebo zako", "Sample size": "Ukubwa wa sampuli",
@@ -148,6 +148,7 @@ with t1:
             add_results([{"text": txt.strip(), "label": r["label"], "confidence": r["confidence"]}])
             c1, c2, c3 = st.columns(3); c1.metric(T("Label"), r["label"]); c2.metric(T("Confidence"), "-" if r["confidence"] is None else f"{float(r['confidence']):.0%}")
             c3.metric("Source", "confirmed by an admin" if r.get("source") == "gold" else "model " + str(r.get("model") or ""))
+            if r.get("uncertain"): st.warning(T("The model is not sure about this one (confidence below") + f" {float(r.get('threshold') or 0):.0%}). " + T("Check it by hand, or send it to the Review queue in the Teach tab."))
             if r.get("notice"): st.warning(r["notice"])
             if r["probs"]:
                 st.bar_chart(pd.Series({k: float(v) for k, v in r["probs"].items()}))
@@ -220,7 +221,7 @@ with t4:
     try:
         s_ = client.stats()
         c = st.columns(4); c[0].metric("Model", s_.get("model", "-")); c[1].metric("Confirmed labels", s_.get("gold_total", 0)); c[2].metric("Waiting to be learned", s_.get("pending", 0)); c[3].metric("Waiting in SwaSent queue", s_.get("inbox", 0))
-        lt = s_.get("last_train"); st.caption("Last training: " + (datetime.datetime.fromtimestamp(lt).strftime("%Y-%m-%d %H:%M") if lt else "never") + " · base rows: " + str(s_.get("base_rows", "-")))
+        lt = s_.get("last_train"); st.caption("Last training: " + (datetime.datetime.fromtimestamp(lt).strftime("%Y-%m-%d %H:%M") if lt else "never") + " · base rows: " + str(s_.get("base_rows", "-")) + " · helper rows: " + str(s_.get("extra_rows", 0)) + " · uncertain below: " + (f"{float(s_['conf_min']):.0%}" if s_.get("conf_min") else "-"))
         gl = s_.get("gold_by_label") or {}
         if gl: st.bar_chart(pd.Series(gl))
         runs = s_.get("runs") or []
