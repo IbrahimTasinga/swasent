@@ -1,7 +1,7 @@
 import time
 import streamlit as st
 from swasent_client import SwaClient, SwaError
-from care import TEXT as CARE
+from care import TEXT as CARE, care_check
 
 SITE = "https://swasent.site.je"
 TXT = {
@@ -42,16 +42,17 @@ if go:
     elif not ep: st.info(L["off"])
     elif len(hist) >= 15: st.warning(L["wait"])
     else:
+        if care_check(text):
+            st.markdown("<div style='border:2px solid #c4283c;border-radius:14px;background:#fde9ec;color:#3a0d14;padding:14px 16px;margin:6px 0 14px'>"
+                        "<div style='font-weight:700;font-size:1.05rem;color:#9c1428;margin-bottom:6px'>&#10084;&#65039; " + ("You are not alone" if lang == "EN" else "Hauko peke yako") + "</div>"
+                        + CARE[lang] + "</div>", unsafe_allow_html=True)
         try:
             r = SwaClient(ep, key).predict(text); st.session_state["hist"] = hist + [now]
-            if r.get("care"):
-                st.info(CARE[lang])  # a sentiment model is not the right tool here, so no sentiment is shown
-            else:
-                name = {"positive": L["pos"], "negative": L["neg"], "neutral": L["neu"]}[r["label"]]
-                (st.success if r["label"] == "positive" else st.error if r["label"] == "negative" else st.info)(f"**{name}**" + ("" if r["confidence"] is None else f"  ·  {L['conf']}: {float(r['confidence']):.0%}"))
-                if r.get("uncertain"): st.warning(L["unsure"])
-                for k, nm in (("positive", L["pos"]), ("neutral", L["neu"]), ("negative", L["neg"])):
-                    v = float((r["probs"] or {}).get(k, 0)); st.progress(min(1.0, v), text=f"{nm}  {v:.0%}")
+            name = {"positive": L["pos"], "negative": L["neg"], "neutral": L["neu"]}[r["label"]]
+            (st.success if r["label"] == "positive" else st.error if r["label"] == "negative" else st.info)(f"**{name}**" + ("" if r["confidence"] is None else f"  ·  {L['conf']}: {float(r['confidence']):.0%}"))
+            if r.get("uncertain"): st.warning(L["unsure"])
+            for k, nm in (("positive", L["pos"]), ("neutral", L["neu"]), ("negative", L["neg"])):
+                v = float((r["probs"] or {}).get(k, 0)); st.progress(min(1.0, v), text=f"{nm}  {v:.0%}")
         except SwaError:
             st.info(L["off"])
 
